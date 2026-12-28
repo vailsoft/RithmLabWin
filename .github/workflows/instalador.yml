@@ -1,0 +1,45 @@
+name: Gerar instalador
+
+on:
+  workflow_dispatch:        # botão "Run workflow"
+  push:
+    tags: ['v*']            # tags como v1.0.0 também publicam uma Release
+
+permissions:
+  contents: write
+
+jobs:
+  instalador:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Instalar o Inno Setup 6, se faltar
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Compilar e gerar o instalador
+        shell: pwsh
+        run: ./installer/build-installer.ps1
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: RithmLab-instalador
+          path: dist/installer/*.exe
+          if-no-files-found: error
+
+      - name: Publicar na Release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $exe = (Get-ChildItem dist/installer/*.exe).FullName
+          gh release create $env:GITHUB_REF_NAME $exe --generate-notes
