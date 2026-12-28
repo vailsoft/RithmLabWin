@@ -3547,6 +3547,7 @@ internal sealed class MainForm : Form
     private readonly System.Windows.Forms.Timer _recordingTimer = new() { Interval = 30 };
     private readonly System.Windows.Forms.Timer _meterTimer = new() { Interval = 30 };
     private readonly System.Windows.Forms.Timer _midiConnectionTimer = new() { Interval = 2000 };
+    private string? _midiDeviceSignature;
     private readonly System.Windows.Forms.Timer _metronomeNoteOffTimer = new() { Interval = 70 };
     private StereoAudioInputMeter? _audioInputMeter;
     private string? _audioInputDeviceId;
@@ -3620,11 +3621,11 @@ internal sealed class MainForm : Form
         BuildInterface();
         LoadRecentFiles();
         _meterTimer.Tick += MeterTimerTick;
-        _midiConnectionTimer.Tick += (_, _) => UpdateMidiConnectionIndicator();
+        _midiConnectionTimer.Tick += (_, _) => CheckMidiDeviceChanges();
         Shown += (_, _) =>
         {
             StartAudioMeter();
-            UpdateMidiConnectionIndicator();
+            CheckMidiDeviceChanges();
             _midiConnectionTimer.Start();
         };
         FormClosing += (_, e) =>
@@ -4324,7 +4325,7 @@ internal sealed class MainForm : Form
         _midiConnectionDot.ForeColor = Color.FromArgb(239, 83, 80);
         _midiConnectionDot.Margin = new Padding(0, 3, 4, 0);
         _midiConnectionDot.AccessibleName = "MIDI desconectado";
-        _midiConnectionStatus.Text = "Teclado MIDI desconectado";
+        _midiConnectionStatus.Text = "Teclado MIDI indisponível";
         _midiConnectionStatus.AutoSize = true;
         _midiConnectionStatus.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
         _midiConnectionStatus.ForeColor = Color.FromArgb(239, 83, 80);
@@ -6201,6 +6202,41 @@ internal sealed class MainForm : Form
         _meterTimer.Start();
     }
 
+    // Detecta portas MIDI que apareceram ou sumiram e reconecta o teclado.
+    private void CheckMidiDeviceChanges()
+    {
+        string signature;
+        try
+        {
+            signature =
+                string.Join("|", MidiInputService.EnumerateDevices().Select(device => device.Name)) +
+                "#" +
+                string.Join("|", MidiOutputService.EnumerateDevices().Select(device => device.Name));
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
+        {
+            UpdateMidiConnectionIndicator();
+            return;
+        }
+
+        if (signature == _midiDeviceSignature)
+        {
+            UpdateMidiConnectionIndicator();
+            return;
+        }
+        _midiDeviceSignature = signature;
+
+        // Solta as portas antigas antes de listar de novo, pois os números podem mudar.
+        StopRecording();
+        DisableKeyboardMonitor();
+        StopPlayback();
+        _midiInput.Close();
+        _midiOutputPicker.SelectedIndex = -1;
+        _midiInputPicker.SelectedIndex = -1;
+        RefreshMidiOutputs();
+        RefreshMidiInputs();
+    }
+
     private void UpdateMidiConnectionIndicator()
     {
         var connected = false;
@@ -6234,10 +6270,10 @@ internal sealed class MainForm : Form
         _midiConnectionDot.ForeColor = color;
         _midiConnectionDot.AccessibleName = connected
             ? "MIDI conectado"
-            : "MIDI desconectado";
+            : "MIDI indisponível";
         _midiConnectionStatus.Text = connected
             ? "Teclado MIDI conectado"
-            : "Teclado MIDI desconectado";
+            : "Teclado MIDI indisponível";
         _midiConnectionStatus.ForeColor = color;
     }
 
