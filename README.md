@@ -2,6 +2,10 @@
 
 Editor de estilos Yamaha e MIDI com piano roll, arranjo multipista e integração com o teclado PSR-SX600.
 
+![Plataforma](https://img.shields.io/badge/plataforma-Windows%20x64-0078D6?logo=windows)
+![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)
+![MIDI](https://img.shields.io/badge/formato-MIDI%20%7C%20STY-2878A5)
+
 Aplicativo desktop nativo para abrir, editar, reproduzir e criar arquivos `.sty`, `.mid` e `.midi`.
 
 > Projeto independente, sem afiliação oficial com a Yamaha ou com o One Man Band.
