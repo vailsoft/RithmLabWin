@@ -12,25 +12,6 @@ O **Rithm Lab** é um aplicativo desktop nativo para Windows que permite abrir, 
 
 Com ele, é possível separar canais MIDI, editar notas individualmente, organizar seções do ritmo, ajustar timbres e parâmetros do mixer, gravar diretamente pelo teclado e reproduzir o resultado utilizando uma conexão USB-MIDI.
 
-## 📚 Sumário
-
-- [Visão geral](#viso-geral)
-- [Interface e organização do arranjo](#interface-e-organizao-do-arranjo)
-- [Gerenciamento de arquivos](#gerenciamento-de-arquivos)
-- [Criação de novos ritmos](#criao-de-novos-ritmos)
-- [Reprodução e transporte](#reproduo-e-transporte)
-- [Player MIDI independente](#player-midi-independente)
-- [Editor de piano roll](#editor-de-piano-roll)
-- [Gravação MIDI pelo teclado](#gravao-midi-pelo-teclado)
-- [Edição de timbres](#edio-de-timbres)
-- [Mixer e automação MIDI](#mixer-e-automao-midi)
-- [Reprodução pelo teclado USB](#reproduo-pelo-teclado-usb)
-- [Integração com Yamaha PSR-SX600](#integrao-com-yamaha-psr-sx600)
-- [Medidores de áudio](#medidores-de-udio)
-- [Compatibilidade e preservação de dados](#compatibilidade-e-preservao-de-dados)
-- [Build e instalação](#build-e-instalao)
-- [Referências](#referncias)
-
 Editor de estilos Yamaha e MIDI com piano roll, arranjo multipista e integração com teclados PSR-SX600.
 O Rithm Lab é um aplicativo desktop nativo para Windows que permite abrir, editar, reproduzir e criar arquivos de estilos Yamaha (.sty) e arquivos MIDI (.mid e .midi).
 Com ele, você pode separar canais MIDI, editar notas individualmente, organizar seções do ritmo, ajustar timbres e parâmetros do mixer, gravar diretamente pelo teclado e reproduzir o resultado utilizando uma conexão USB-MIDI.
