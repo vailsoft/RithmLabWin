@@ -18,38 +18,6 @@ Com ele, você pode separar canais MIDI, editar notas individualmente, organizar
 
 ## Visão geral
 
-## Interface e organização do arranjo
-
-## Gerenciamento de arquivos
-
-## Criação de novos ritmos
-
-## Reprodução e transporte
-
-## Player MIDI independente
-
-## Editor de piano roll
-
-## Gravação MIDI pelo teclado
-
-## Edição de timbres
-
-## Mixer e automação MIDI
-
-## Reprodução pelo teclado USB
-
-## Integração com Yamaha PSR-SX600
-
-## Medidores de áudio
-
-## Compatibilidade e preservação de dados
-
-## Build e instalação
-
-## Referências
-
-## Visão geral
-
 O Rithm Lab oferece ferramentas para edição de estilos Yamaha e composição MIDI, incluindo:
 Abertura e edição de arquivos .sty, .mid e .midi.
 Separação e edição individual dos canais MIDI.
