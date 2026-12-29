@@ -1,90 +1,720 @@
-# Rithm Lab para Windows
+# 🎹 Rithm Lab
 
-Aplicativo de desktop nativo para abrir arquivos `.sty`, `.mid` e `.midi`, separar canais MIDI e editar cada canal no próprio piano roll. A navegação mostra as seções Intro 1–3, Main A–D, Fill A–D, Break e Ending 1–3 encontradas nos marcadores MIDI Yamaha. Os marcadores `SInt`/`SInt2`/`SInt3` e os nomes `Intro A`/`B`/`C` são reconhecidos; quando ambos existem, os nomes específicos têm precedência. Os Endings aceitam nomes `Ending A`/`B`/`C` e `Ending 1`/`2`/`3`. Para Break, o app prioriza `Break`, depois `Fill In Break`, depois `Fill In BA`; se nenhum existir, usa `Fill In BB` como último alias. O Fill B continua associado a BB. Marcadores de transição cruzada delimitam trechos para evitar que seções acumulem conteúdo alheio, e cópias do mesmo marcador em outras faixas são ignoradas. Clique em uma seção para selecioná-la sem iniciar a reprodução; use **Reproduzir** para tocar a seção selecionada. Se o arquivo não tiver esses marcadores, o editor mostra o arquivo completo sem inventar divisões. Uma linha vertical acompanha a reprodução no piano roll. A tela de arranjo reúne cada canal em uma faixa com nome, número, botões **S** (solo) e **M** (mute), mini piano roll e potenciômetros **VOL**, **PAN**, **REVERB** e **DSP**; ajuste os potenciômetros arrastando ou usando a roda do mouse. Volume, pan, reverb e DSP são enviados ao teclado em tempo real e gravados como CC7, CC10, CC91 e CC94 no início da seção selecionada (ou do arquivo completo); eventos posteriores dos mesmos controladores continuam preservados como automação. Clique na faixa ou miniatura para abrir a edição detalhada. Os canais Yamaha 9–16 são identificados como Rhythm 1, Rhythm 2, Bass, Chord 1, Chord 2, Pad, Phrase 1 e Phrase 2. Clique em qualquer tecla ou linha do piano roll detalhado para ouvir a nota pela saída MIDI selecionada; ao arrastar uma nota para outra altura, a audição acompanha a nova altura. Selecione a entrada MIDI do teclado para destacar no piano roll a nota física pressionada. Clique com o botão esquerdo em uma área vazia do piano roll para adicionar uma nota; botão direito sobre uma nota para removê-la; arraste o corpo para mudar posição/altura e as bordas esquerda ou direita para ajustar a duração. Metadados, marcadores, comandos MIDI e eventos SysEx são mantidos ao salvar.
+> Editor de estilos Yamaha e MIDI para Windows, com piano roll, arranjo multipista e integração com teclados PSR-SX600.
 
-Os comandos de arquivo ficam no menu em cascata padrão do Windows **Arquivo**: **Abrir**, **Salvar**, **Salvar como...** e **Recentes**. A lista mantém os cinco últimos arquivos abertos no perfil local do usuário. **Editar > Desfazer** e `Ctrl+Z` desfazem a última alteração de nota.
+![Plataforma](https://img.shields.io/badge/plataforma-Windows%20x64-0078D6?logo=windows)
+![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)
+![MIDI](https://img.shields.io/badge/formato-MIDI%20%7C%20STY-2878A5)
 
-Use **Arquivo > Novo ritmo** para criar um ritmo vazio em 4/4, inicialmente com 120 BPM e os canais MIDI Yamaha 9–16. Na primeira criação, o app pergunta se deseja escolher um estilo `.sty` de referência CASM Ctb2; ao escolher, salva localmente apenas os chunks CASM e os reutiliza automaticamente nos próximos ritmos. Notas, timbres e outros dados MIDI do doador não são importados. Use **Arquivo > Definir referência CASM...** para escolher ou substituir o modelo e **Remover referência CASM** para apagá-lo. As regras ficam associadas aos nomes de seção correspondentes; se uma seção do novo ritmo não tiver regra compatível no modelo, ela não recebe essas regras. O novo documento começa sem seções. Use **Adicionar** na lateral para criar Intro, Main, Fill, Break ou Ending com duração definida em compassos. Use **Remover** para excluir o marcador da seção ativa; o conteúdo MIDI existente é mantido. Ao abrir uma seção, o arranjo mostra os canais 9–16 e um botão **TIMBRE** em cada faixa. Use **+ Canal** no cabeçalho para adicionar qualquer canal MIDI 1–16 que ainda não esteja exibido na seção.
+## 📖 Sobre o projeto
 
-Use **Editar > Compasso** para escolher 2/4, 3/4, 4/4, 6/8, 9/8 ou 12/8. A opção **Personalizado** permite numerador de 1–32 e denominador MIDI válido 1, 2, 4, 8, 16 ou 32. A fórmula também pode ser escolhida ao criar um ritmo novo.
+O **Rithm Lab** é um aplicativo desktop nativo para Windows que permite abrir, editar, reproduzir e criar arquivos de estilos Yamaha (`.sty`) e arquivos MIDI (`.mid` e `.midi`).
 
-Os ritmos novos incluem o marcador `SFF2` necessário para identificar o arquivo como estilo Yamaha. Arquivos `.sty` exportados antes dessa correção devem ser recriados ou salvos novamente com esta versão; o teclado não deve carregar o arquivo antigo como estilo válido.
+Com ele, é possível separar canais MIDI, editar notas individualmente, organizar seções do ritmo, ajustar timbres e parâmetros do mixer, gravar diretamente pelo teclado e reproduzir o resultado utilizando uma conexão USB-MIDI.
 
-Na barra principal, **Reprodução** reúne os botões compactos para reproduzir/pausar, gravar e parar, a posição no formato `compasso.tempo.tick` (com o tempo atual destacado conforme a fórmula de compasso MIDI) e as caixas **Gravar em looping** e **Som de tick**. **Som de tick** ativa um clique acentuado no primeiro tempo, tanto durante a reprodução quanto na contagem para gravar. Quando a saída MIDI não pode reproduzir o clique, o app usa um som percussivo sintetizado em vez do beep do Windows. O botão **Reproduzir** muda para pausa durante a execução; clicar nele pausa, e clicar novamente retoma. O botão vermelho **Gravar/Finalizar** próximo ao player inicia, cancela a contagem ou encerra a gravação MIDI; o destino é o canal ativo, o último editado ou o primeiro com seção disponível. Com **Gravar em looping** marcada, acumula passagens da seção em loop. A gravação mantém a contagem de quatro tempos e o acompanhamento existentes. **Configuração de áudio**, ao lado do seletor **CANAIS**, abre as seleções de entrada de áudio e de entrada/saída MIDI; **Atualizar dispositivos** refaz a enumeração das portas.
+## 📚 Sumário
 
-Use **MIDI > Abrir reprodutor MIDI...** para abrir um `.mid` ou `.midi` sem substituir o estilo em edição. Dentro do player, **Arquivo > Abrir MIDI...** troca o arquivo na mesma janela, e **Arquivo > Recentes** lista os últimos MIDI abertos, compartilhando a lista persistida do aplicativo. Marque as faixas desejadas, ajuste o BPM e a velocidade relativa (25–200%) e reproduza uma vez. **Pausar/Retomar** suspende e continua no tick atual. Durante a reprodução, você também pode marcar ou desmarcar faixas; o player atualiza a seleção no tick corrente e mantém a pausa se ela estiver ativa. A visualização funciona como uma tela estilo Synthesia: as notas das faixas selecionadas caem verticalmente no tempo até o teclado visual de 88 teclas; as teclas acendem na cor da faixa/canal durante a nota. Com uma entrada MIDI selecionada na barra principal, as teclas físicas também iluminam o teclado virtual enquanto estiverem pressionadas. As notas têm contorno preto. Clique e segure uma tecla do piano visual para ouvi-la; deslize entre teclas para tocar em glissando. Ao soltar, a nota é encerrada e o sustain/cauda do timbre de audição é cortado sem interromper a reprodução em canais MIDI isolados. No painel de faixas, selecione uma faixa e um preset General MIDI; a troca vale para a próxima reprodução, e **Usar timbre do arquivo** restaura o timbre original. Faixas selecionadas que compartilham canal MIDI precisam usar o mesmo timbre. Os controles **−/+** ajustam o zoom vertical; clique em qualquer ponto da barra de tempo para saltar diretamente até ele ou arraste para buscar, inclusive durante a reprodução. A reprodução usa a saída MIDI escolhida na janela principal.
+- [Visão geral](#viso-geral)
+- [Interface e organização do arranjo](#interface-e-organizao-do-arranjo)
+- [Gerenciamento de arquivos](#gerenciamento-de-arquivos)
+- [Criação de novos ritmos](#criao-de-novos-ritmos)
+- [Reprodução e transporte](#reproduo-e-transporte)
+- [Player MIDI independente](#player-midi-independente)
+- [Editor de piano roll](#editor-de-piano-roll)
+- [Gravação MIDI pelo teclado](#gravao-midi-pelo-teclado)
+- [Edição de timbres](#edio-de-timbres)
+- [Mixer e automação MIDI](#mixer-e-automao-midi)
+- [Reprodução pelo teclado USB](#reproduo-pelo-teclado-usb)
+- [Integração com Yamaha PSR-SX600](#integrao-com-yamaha-psr-sx600)
+- [Medidores de áudio](#medidores-de-udio)
+- [Compatibilidade e preservação de dados](#compatibilidade-e-preservao-de-dados)
+- [Build e instalação](#build-e-instalao)
+- [Referências](#referncias)
 
-No seletor **CANAIS** da barra de reprodução, escolha **Todos os canais** ou **Canal do piano roll**. O arranjo seleciona todos por padrão; ao abrir um piano roll, o padrão muda para somente o canal aberto. A escolha pode ser alterada a qualquer momento, inclusive durante a reprodução, e os botões de solo/mute continuam sendo respeitados quando todos os canais estão selecionados.
+Editor de estilos Yamaha e MIDI com piano roll, arranjo multipista e integração com teclados PSR-SX600.
+O Rithm Lab é um aplicativo desktop nativo para Windows que permite abrir, editar, reproduzir e criar arquivos de estilos Yamaha (.sty) e arquivos MIDI (.mid e .midi).
+Com ele, você pode separar canais MIDI, editar notas individualmente, organizar seções do ritmo, ajustar timbres e parâmetros do mixer, gravar diretamente pelo teclado e reproduzir o resultado utilizando uma conexão USB-MIDI.
 
-No editor detalhado, **Grade** seleciona a resolução de criação, movimentação e redimensionamento de notas: 1/4 a 1/128, tercinas de 1/8 a 1/32 ou **Livre (1 tick)**. A duração inicial acompanha a grade, com mínimo de uma semicolcheia.
+## Visão geral
 
-O campo **Velocity** no piano roll altera a intensidade MIDI das notas selecionadas (incluindo seleção múltipla), de 1 a 127. Sem notas selecionadas, define o valor padrão usado ao criar notas novas no canal aberto.
+## Interface e organização do arranjo
 
-**Duplicar notas** copia as notas do canal e seção atuais para outra seção e canal, preservando posição relativa, duração e velocity. Notas que excederem o fim da seção destino são encurtadas; inícios fora dela são ignorados. A operação pode ser desfeita com `Ctrl+Z`.
+## Gerenciamento de arquivos
 
-Use **Timbre...** no editor detalhado para definir o banco MSB/LSB e o programa MIDI do canal na seção selecionada. Enquanto o piano roll estiver aberto e houver entrada e saída MIDI selecionadas, o Rithm Lab envia o timbre ao canal do piano roll, desativa temporariamente o Local Control do canal de entrada do teclado e ecoa as teclas físicas para esse canal. Ao sair do piano roll, trocar a entrada ou saída, ou fechar o app, as notas monitoradas são encerradas e o Local Control é restaurado. Teclados que ignoram o comando MIDI Local Control (CC122) podem continuar tocando a voz local além do timbre do editor. Sem entrada MIDI aberta, o app apenas envia o timbre ao canal do piano roll. Se a seção não tiver um programa definido, envia o piano GM padrão. O envio é imediato e não altera o arquivo. Com uma entrada MIDI conectada, selecione o timbre no teclado e clique em **Capturar do teclado** para preencher os valores recebidos; também é possível pesquisar um dos 128 timbres General MIDI ou informar valores do Data List Yamaha. Clique em **Aplicar** para salvar no MIDI e enviar o timbre escolhido ao teclado; a alteração pode ser desfeita com `Ctrl+Z`.
+## Criação de novos ritmos
 
-Com uma entrada MIDI aberta, selecione uma seção e use **Gravar** no editor detalhado. Após uma contagem de quatro tempos no BPM atual, o app reproduz a seção como acompanhamento enquanto grava; o botão **Parar** interrompe só o acompanhamento, sem encerrar a gravação. Toque no teclado: as notas aparecem como prévia no piano roll durante a gravação e são inseridas no canal e na seção selecionados ao finalizar. Ative **Loop** antes de gravar para repetir a seção continuamente e acumular as passagens como takes sobrepostos; cada passagem concluída é reproduzida nas voltas seguintes para servir de referência. Nesse modo, use **Finalizar** para encerrar. Sem Loop, a gravação termina no fim da seção. **Finalizar** encerra notas ainda pressionadas. A contagem pode ser cancelada antes de começar e cada gravação concluída é uma única ação de `Ctrl+Z`.
+## Reprodução e transporte
 
-Para selecionar várias notas, use `Ctrl` ou `Shift`+clique; arraste uma nota selecionada para mover o grupo junto. Pressione `Delete` para apagar as notas do trecho marcado na régua ou, sem trecho, as notas selecionadas. Para copiar notas de um intervalo, arraste pela régua superior do piano roll e clique em **Copiar trecho** (ou `Ctrl+C`). Clique em **Colar** (ou `Ctrl+V`) e depois no piano roll para escolher o início; as notas mantêm altura, velocity e posição relativa, são alinhadas à grade e cortadas ou ignoradas se ultrapassarem o fim da seção. As notas coladas ficam selecionadas juntas para que você possa movê-las; `Esc` cancela a colagem e `Ctrl+Z` desfaz a operação.
+## Player MIDI independente
 
-Use os botões **−** e **+** ao lado de **Zoom** para ampliar ou reduzir a grade do piano roll, horizontal e verticalmente, de 50% a 200%. O enquadramento permanece centralizado quando possível e o zoom é compartilhado entre os canais.
-O botão **Quantizar** alinha os inícios das notas selecionadas, das notas de um trecho marcado ou de todas as notas do canal à grade escolhida. A força de 0–100% permite quantização parcial, e a opção de duração ajusta também o fim de cada nota.
+## Editor de piano roll
 
-No piano roll detalhado, a rolagem horizontal começa no início da seção para manter o compasso 1 à esquerda. O fim da seção é marcado por uma linha vermelha no tick exato; a área posterior fica sombreada para mostrar que está fora do compasso/seção editável.
+## Gravação MIDI pelo teclado
 
-Use **-1 comp.** e **+1 comp.** na lista lateral para reduzir ou aumentar a seção selecionada. As seções seguintes e seus eventos são deslocados; notas cortadas no fim da seção são removidas ou encurtadas. Uma seção não pode ficar menor que um compasso, e **Editar > Desfazer** restaura o ajuste.
+## Edição de timbres
 
-Use **Reorganizar...** na lateral para mudar a ordem das seções. O conteúdo MIDI de cada bloco, incluindo notas em faixas diferentes, acompanha a seção; **Editar > Desfazer** restaura a ordem anterior. A reorganização é recusada se os limites das seções disponíveis não formarem blocos contíguos seguros.
+## Mixer e automação MIDI
 
-A numeração dos compassos no piano roll detalhado reinicia em 1 no início da seção selecionada.
+## Reprodução pelo teclado USB
 
-Clique no botão **Reproduzir/Pausar** da barra de transporte para suspender e continuar a seção no ponto atual; notas sustentadas são silenciadas durante a pausa e retomadas ao continuar. A pausa não fica disponível durante a gravação.
-
-No teclado vertical do piano roll, mantenha o botão esquerdo pressionado e arraste pelas teclas para ouvir cada nota sob o cursor; ao soltar, a nota é encerrada.
-
-Volume, pan, reverb e DSP são gravados como controladores MIDI CC7, CC10, CC91 e CC94 no início da seção selecionada (ou no início do arquivo completo). O volume editado no app é enviado e gravado diretamente como CC7 (0–127), como no programa de referência. Na entrada do SX600, o CC7 recebido é convertido da escala observada 0–100 para a escala de painel 0–127; os valores CC7 já existentes no arquivo permanecem inalterados até serem editados. Pan, reverb e DSP mantêm a escala CC MIDI 0–127. Eventos posteriores desses controladores continuam preservados como automação.
-
-Os valores padrão do mixer (volume 100, pan 64, reverb 40 e DSP 0) são apenas exibidos até serem ajustados. Se houver mais de uma mensagem do mesmo controlador dentro da seção, o potenciômetro mostra **AUTO** e fica bloqueado para não sobrescrever automações. A opção **Aplicar às seções compatíveis** propaga o ajuste às seções usadas pelo canal que não tenham automação para esse controlador. Marque **Mixer geral** no cabeçalho do arranjo para abrir os controles mestre de VOL, PAN, REVERB e DSP; cada ajuste é aplicado a todos os canais sem automação do controlador, preservando os canais automatizados.
-
-## Reproduzir pelo teclado USB
-
-Conecte a porta USB TO HOST do SX600 e selecione **Digital Keyboard-1** na lista **Saída MIDI**; o Windows também pode mostrar **Digital Keyboard-2**, que pode ser testada se a primeira porta não produzir som. Selecione uma seção e use **Reproduzir** para tocá-la em loop; sem seção selecionada, o arquivo completo é repetido. **Parar** interrompe o loop, envia note-off às notas ativas, desativa o sustain e reseta a saída MIDI. O campo **BPM de reprodução** começa no andamento do arquivo e pode ser alterado entre 30 e 300, inclusive durante a reprodução. Esse ajuste afeta a execução no Rithm Lab, sem regravar o andamento original do arquivo.
-
-Com a entrada MIDI do SX600 selecionada, o Rithm Lab recebe as mensagens SysEx Yamaha do ACMP e mostra o acorde detectado no cartão **Acorde ACMP**. O último acorde reconhecido permanece visível mesmo após o cancelamento do ACMP. Enquanto a seção toca, as notas dos canais que possuem regras Yamaha CASM Ctb2 são adaptadas ao acorde recebido; notas sem regra compatível permanecem como estão. Quando um bloco CASM declara várias seções no mesmo `Sdec`, suas regras são reconhecidas para cada seção listada, inclusive Main B. Para evitar notas fora do acorde, notas resultantes de NTT Melody que não pertençam ao acorde são aproximadas ao tom de acorde mais próximo. Quando o acorde muda, notas sustentadas são desligadas na altura anterior e tocadas novamente na nova altura imediatamente, mantendo o note-off no fim da duração original. Ao receber o cancelamento do ACMP, o último acorde continua ativo para a transposição. Regras CASM de outros formatos ou não reconhecidas não são aplicadas.
-
-Ao iniciar uma seção isolada, o app reaplica em cada canal os valores mais recentes de Bank Select (CC0/CC32) e Program Change encontrados antes dela; mudanças de timbre dentro da própria seção também são reproduzidas. SysEx armazenado no arquivo não é enviado para evitar alterações inesperadas no instrumento; a entrada SysEx usada para identificar acordes ACMP é recebida separadamente. Se as portas não aparecerem, confira o cabo e instale/atualize o driver USB-MIDI Yamaha.
-
-Ao abrir um estilo, selecionar uma seção ou escolher uma saída MIDI, o app envia os volumes da seção ativa ao teclado; a sincronização inicial usa o estilo aberto como fonte, pois o SX600 não oferece uma consulta MIDI padrão para ler todos os volumes atuais. Depois, mensagens recebidas de CC7, CC10, CC91 e CC94 atualizam os potenciômetros sem reenviar o controlador. Para CC7 recebido, a conversão observada é 0–100 para escala do painel 0–127; em controles automatizados, o valor convertido continua visível com o indicador **A**, mas a automação e o arquivo são preservados. O status mostra o CC bruto e o nível correspondente do mixer. Ao alterar um potenciômetro no app, o status confirma o CC, o valor, o canal e a saída MIDI selecionada.
-
-Essa reprodução envia a sequência MIDI para o gerador de som do teclado; não aciona o mecanismo interno de acompanhamento automático nem faz o SX600 carregar o `.sty` como um estilo. A transposição CASM é aplicada às notas enviadas pelo Rithm Lab, usando o acorde ACMP recebido.
+## Integração com Yamaha PSR-SX600
 
 ## Medidores de áudio
 
-Cada faixa do arranjo tem um medidor compacto da atividade MIDI estimada a partir das notas ativas, da velocity e do volume do canal; ele não mede o loudness acústico individual. O medidor vertical **ÁUDIO L/R** captura o RMS dos canais esquerdo e direito da entrada de áudio selecionada em **Configuração de áudio**; a opção **Padrão do Windows** usa a entrada padrão. Ele permanece à direita tanto do arranjo quanto do piano roll principal. Quando não há sinal de entrada, usa a atividade MIDI como estimativa para os dois lados. No canto inferior direito, o indicador **Teclado MIDI conectado/desconectado** só fica verde quando a entrada ou saída MIDI selecionada e enumerada tem nome reconhecido como Yamaha, SX600 ou Digital Keyboard; portas genéricas, como sintetizadores MIDI virtuais do Windows, não contam como teclado conectado. O programa verifica os dispositivos ao abrir e a cada dois segundos. A saída MIDI do teclado não retorna áudio ao PC automaticamente; para ver o som real, conecte ou encaminhe a saída de áudio do teclado a uma entrada do computador.
+## Compatibilidade e preservação de dados
 
 ## Build e instalação
 
-O executável de desenvolvimento fica em `bin\Release\net8.0-windows\RithmLab.exe`. Para compilá-lo e executar os autotestes:
+## Referências
 
+## Visão geral
+
+O Rithm Lab oferece ferramentas para edição de estilos Yamaha e composição MIDI, incluindo:
+Abertura e edição de arquivos .sty, .mid e .midi.
+Separação e edição individual dos canais MIDI.
+Navegação por seções de estilos Yamaha.
+Piano roll detalhado com edição de notas.
+Criação de ritmos do zero.
+Gravação MIDI utilizando um teclado externo.
+Edição de timbres General MIDI e parâmetros Yamaha.
+Mixer com volume, pan, reverb e DSP.
+Reprodução MIDI por USB.
+Reconhecimento de acordes ACMP e transposição em tempo real utilizando regras Yamaha CASM Ctb2.
+
+## Interface e organização do arranjo
+
+### Seções do estilo
+
+Ao abrir um arquivo de estilo, o Rithm Lab identifica os marcadores MIDI Yamaha e organiza o conteúdo nas seguintes seções:
+Intro 1, Intro 2 e Intro 3.
+Main A, Main B, Main C e Main D.
+Fill A, Fill B, Fill C e Fill D.
+- Break.
+Ending 1, Ending 2 e Ending 3.
+O reconhecimento dos marcadores considera os seguintes nomes:
+| Seção | Marcadores reconhecidos |
+| --- | --- |
+| Intro | SInt, SInt2, SInt3 e Intro A, Intro B, Intro C |
+| Ending | Ending A, Ending B, Ending C e Ending 1, Ending 2, Ending 3 |
+| Break | Break, Fill In Break, Fill In BA e, como último alias, Fill In BB |
+
+Quando marcadores específicos e genéricos coexistem, os nomes específicos têm precedência.
+O Fill B continua associado ao marcador BB, mesmo quando esse marcador é utilizado como último alias para Break.
+Marcadores de transição cruzada delimitam os trechos para impedir que as seções acumulem conteúdo de outras partes do arquivo. Cópias do mesmo marcador encontradas em outras faixas são ignoradas.
+> ⚠️ **Importante: se o arquivo não possuir os marcadores de seção esperados, o Rithm Lab apresenta o conteúdo MIDI completo, sem criar divisões artificiais.**
+
+- Clique em uma seção para selecioná-la sem iniciar a reprodução. Para tocar a seção selecionada, utilize o botão Reproduzir.
+Durante a execução, uma linha vertical acompanha a posição atual da reprodução no piano roll.
+
+### Faixas e canais MIDI
+
+A tela de arranjo apresenta cada canal MIDI em uma faixa independente, contendo:
+Nome e número do canal.
+Botão S para Solo.
+Botão M para Mute.
+Mini piano roll.
+Potenciômetros de VOL, PAN, REVERB e DSP.
+Os potenciômetros podem ser ajustados arrastando o controle ou utilizando a roda do mouse.
+Os canais Yamaha 9–16 recebem as seguintes identificações:
+| Canal MIDI | Nome |
+| --- | --- |
+| 9 | Rhythm 1 |
+| 10 | Rhythm 2 |
+| 11 | Bass |
+| 12 | Chord 1 |
+| 13 | Chord 2 |
+| 14 | Pad |
+| 15 | Phrase 1 |
+| 16 | Phrase 2 |
+
+- Clique em uma faixa ou em sua miniatura para abrir o editor detalhado daquele canal.
+Ao abrir uma seção, os canais 9–16 são apresentados inicialmente. Utilize + Canal no cabeçalho para adicionar qualquer outro canal MIDI de 1 a 16 que ainda não esteja exibido.
+
+### Seleção de canais para reprodução
+
+O seletor CANAIS, localizado na barra de reprodução, oferece duas opções:
+- **Todos os canais:** reproduz todos os canais, respeitando os estados de Solo e Mute.
+- **Canal do piano roll:** reproduz somente o canal aberto no editor detalhado.
+O arranjo seleciona todos os canais por padrão. Ao abrir um piano roll, a seleção muda automaticamente para somente aquele canal.
+Essa configuração pode ser alterada a qualquer momento, inclusive durante a reprodução.
+
+## Gerenciamento de arquivos
+
+Os comandos de arquivo ficam no menu padrão do Windows:
+Arquivo
+- Abrir
+- Salvar
+- Salvar como...
+- Recentes
+A lista de recentes mantém os cinco últimos arquivos abertos, armazenados no perfil local do usuário.
+Para desfazer alterações de notas, utilize:
+- Editar > Desfazer
+Ctrl+Z
+O histórico de desfazer também é utilizado por outras operações de edição descritas neste documento.
+
+## Criação de novos ritmos
+
+- Utilize Arquivo > Novo ritmo para criar um estilo vazio.
+A configuração inicial inclui:
+- Fórmula de compasso 4/4.
+- Andamento de 120 BPM.
+- Canais MIDI Yamaha 9–16.
+- Nenhuma seção criada inicialmente.
+
+### Referência CASM
+
+Na primeira criação de um ritmo, o aplicativo pergunta se você deseja selecionar um arquivo .sty como referência CASM Ctb2.
+Ao escolher um arquivo, o Rithm Lab armazena localmente somente os chunks CASM e os reutiliza automaticamente nos próximos ritmos.
+Não são importados do arquivo de referência:
+Notas MIDI.
+Timbres.
+Outros dados MIDI do estilo original.
+Para gerenciar o modelo CASM, utilize:
+- Arquivo > Definir referência CASM... para escolher ou substituir a referência.
+- Remover referência CASM para apagar o modelo armazenado.
+As regras CASM ficam associadas aos nomes das seções correspondentes. Se uma seção do novo ritmo não possuir uma regra compatível no modelo, ela não receberá essas regras.
+
+### Adicionando e removendo seções
+
+O novo documento começa sem seções.
+- Utilize Adicionar, na lateral, para criar:
+- Intro.
+- Main.
+- Fill.
+- Break.
+- Ending.
+Cada seção pode ser criada com duração definida em compassos.
+- Utilize Remover para excluir o marcador da seção ativa. O conteúdo MIDI existente é mantido.
+
+### Fórmula de compasso
+
+Acesse Editar > Compasso para escolher uma das fórmulas disponíveis:
+2/4
+3/4
+4/4
+6/8
+9/8
+12/8
+A opção Personalizado permite configurar:
+Numerador: de 1 a 32.
+Denominador: 1, 2, 4, 8, 16 ou 32.
+A fórmula também pode ser escolhida durante a criação de um novo ritmo.
+
+### Ajustando a duração das seções
+
+Na lista lateral, utilize:
+-1 comp. para reduzir a duração da seção selecionada.
++1 comp. para aumentar sua duração.
+As seções seguintes e seus eventos são deslocados conforme o ajuste.
+Notas cortadas pelo novo limite podem ser removidas ou encurtadas.
+Uma seção não pode ter menos de um compasso. A operação pode ser desfeita por Editar > Desfazer.
+
+### Reorganizando as seções
+
+- Utilize Reorganizar... na lateral para modificar a ordem das seções.
+O conteúdo MIDI de cada bloco acompanha sua seção, incluindo notas distribuídas em diferentes faixas.
+A operação pode ser desfeita com Editar > Desfazer.
+A reorganização é recusada quando os limites das seções disponíveis não formam blocos contíguos seguros.
+
+## Reprodução e transporte
+
+A barra principal contém a área Reprodução, que reúne os controles de execução e gravação.
+
+### Controles disponíveis
+
+- **Reproduzir/Pausar:** inicia, pausa ou retoma a reprodução.
+- **Gravar/Finalizar:** inicia, cancela a contagem ou encerra uma gravação MIDI.
+- **Parar:** interrompe a execução.
+- **Posição:** apresenta o tempo no formato compasso.tempo.tick.
+- **Gravar em looping:** permite acumular passagens durante a gravação.
+- **Som de tick:** ativa o clique de metrônomo.
+A posição atual destaca o tempo conforme a fórmula de compasso MIDI.
+
+### Reprodução e pausa
+
+O botão Reproduzir muda para pausa durante a execução.
+Ao clicar novamente, a reprodução continua do ponto em que foi suspensa.
+Notas sustentadas são silenciadas durante a pausa e retomadas ao continuar.
+A pausa não fica disponível durante a gravação.
+
+### Som de tick
+
+A opção Som de tick ativa um clique acentuado no primeiro tempo do compasso.
+O clique funciona durante:
+Reprodução.
+Contagem regressiva para gravação.
+Quando a saída MIDI não consegue reproduzir o clique, o aplicativo utiliza um som percussivo sintetizado em vez do beep padrão do Windows.
+
+### Gravação pela barra principal
+
+O botão vermelho Gravar/Finalizar, próximo ao player, controla o processo de gravação.
+O destino da gravação é definido automaticamente conforme esta prioridade:
+Canal ativo.
+Último canal editado.
+Primeiro canal com seção disponível.
+Com Gravar em looping ativada, o aplicativo acumula as passagens da seção em loop.
+A contagem de quatro tempos e o acompanhamento existentes são mantidos.
+
+### Configuração de dispositivos
+
+Configuração de áudio, ao lado do seletor CANAIS, abre as opções de seleção de:
+Entrada de áudio.
+Entrada MIDI.
+Saída MIDI.
+- Utilize Atualizar dispositivos para refazer a enumeração das portas disponíveis.
+
+## Player MIDI independente
+
+O Rithm Lab possui um player MIDI separado do editor principal.
+Acesse:
+MIDI > Abrir reprodutor MIDI...
+Ele permite abrir arquivos .mid e .midi sem substituir o estilo que está sendo editado.
+Dentro do player, o menu Arquivo oferece:
+- Abrir MIDI... para trocar o arquivo na mesma janela.
+- Recentes para acessar os últimos MIDI abertos.
+A lista de recentes é compartilhada com o restante do aplicativo e permanece salva localmente.
+
+### Configurações de reprodução
+
+O player permite:
+Selecionar as faixas desejadas.
+Ajustar o BPM.
+Ajustar a velocidade relativa entre 25% e 200%.
+Reproduzir o arquivo uma vez.
+Pausar e retomar a execução no tick atual.
+Durante a reprodução, as faixas podem ser selecionadas ou desmarcadas. A alteração é aplicada no tick corrente, preservando a pausa quando ela estiver ativa.
+
+### Visualização estilo Synthesia
+
+A visualização utiliza um sistema semelhante ao Synthesia:
+Notas das faixas selecionadas caem verticalmente em direção ao teclado.
+O teclado visual possui 88 teclas.
+As teclas acendem na cor correspondente à faixa ou canal durante cada nota.
+As notas possuem contorno preto.
+Com uma entrada MIDI selecionada na barra principal, as teclas físicas pressionadas também iluminam o teclado virtual.
+- Clique e segure uma tecla para ouvi-la. Deslize entre teclas para tocar em glissando.
+Ao soltar a tecla, a nota é encerrada e o sustain ou a cauda do timbre de audição é cortado, sem interromper a reprodução dos canais MIDI isolados.
+
+### Timbres por faixa
+
+No painel de faixas, selecione uma faixa e escolha um preset General MIDI.
+A alteração de timbre vale para a próxima reprodução.
+- Utilize Usar timbre do arquivo para restaurar o timbre original.
+Faixas selecionadas que compartilham o mesmo canal MIDI precisam utilizar o mesmo timbre.
+
+### Navegação e zoom
+
+O player oferece:
+Botões −/+ para ajustar o zoom vertical.
+- Clique na barra de tempo para saltar diretamente a uma posição.
+- Arraste na barra para buscar outra posição, inclusive durante a reprodução.
+A reprodução utiliza a saída MIDI selecionada na janela principal.
+
+## Editor de piano roll
+
+O editor detalhado permite criar, modificar e organizar notas individualmente.
+
+### Criar e editar notas
+
+No piano roll:
+- Clique com o botão esquerdo em uma área vazia para adicionar uma nota.
+- Clique com o botão direito sobre uma nota para removê-la.
+- Arraste o corpo da nota para mudar sua posição ou altura.
+- Arraste a borda esquerda ou direita para ajustar a duração.
+- Clique em qualquer tecla ou linha do piano roll para ouvir a nota pela saída MIDI selecionada.
+Ao arrastar uma nota para outra altura, a audição acompanha a nova altura.
+No teclado vertical, também é possível manter o botão esquerdo pressionado e arrastar pelas teclas para ouvir as notas sob o cursor. Ao soltar, a nota é encerrada.
+
+### Seleção múltipla
+
+Para selecionar várias notas, utilize:
+Ctrl + clique.
+Shift + clique.
+Ao arrastar uma nota selecionada, todas as notas do grupo são movidas juntas.
+- Pressione Delete para apagar:
+As notas do trecho marcado na régua; ou
+As notas selecionadas, quando não houver trecho marcado.
+
+### Grade de edição
+
+O campo Grade define a resolução utilizada para criação, movimentação e redimensionamento das notas.
+As opções incluem:
+1/4 a 1/128.
+Tercinas de 1/8 a 1/32.
+Livre (1 tick).
+A duração inicial das notas acompanha a grade selecionada, respeitando o mínimo de uma semicolcheia.
+
+### Velocity
+
+O campo Velocity permite ajustar a intensidade MIDI das notas.
+O intervalo disponível é de 1 a 127.
+O comportamento depende da seleção:
+Com notas selecionadas, altera a velocity de todas elas, inclusive em seleções múltiplas.
+Sem notas selecionadas, define o valor padrão para as próximas notas criadas no canal aberto.
+
+### Zoom
+
+Os botões − e +, ao lado de Zoom, ampliam ou reduzem a visualização horizontal e vertical do piano roll.
+O intervalo vai de 50% a 200%.
+O enquadramento permanece centralizado sempre que possível, e o nível de zoom é compartilhado entre os canais.
+
+### Quantização
+
+O botão Quantizar permite alinhar os inícios das notas à grade escolhida.
+A operação pode ser aplicada a:
+Notas selecionadas.
+Notas de um trecho marcado.
+Todas as notas do canal.
+A força da quantização pode ser ajustada entre 0% e 100%, permitindo correções parciais.
+Também existe uma opção para ajustar a duração das notas, quantizando seus finais.
+
+### Copiar e colar trechos
+
+Para copiar notas de um intervalo:
+- Arraste pela régua superior do piano roll para marcar o trecho.
+- Clique em Copiar trecho ou pressione Ctrl+C.
+- Clique em Colar ou pressione Ctrl+V.
+- Clique no piano roll para escolher o ponto inicial da cópia.
+As notas mantêm:
+Altura.
+Velocity.
+Duração.
+Posição relativa dentro do trecho.
+As notas são alinhadas à grade escolhida. Aquelas que ultrapassarem o fim da seção são cortadas ou ignoradas.
+Depois de coladas, as notas permanecem selecionadas em conjunto para facilitar o deslocamento.
+Esc cancela a operação de colagem.
+Ctrl+Z desfaz a operação.
+
+### Duplicar notas entre seções e canais
+
+A função Duplicar notas copia as notas do canal e da seção atuais para outra seção e canal.
+São preservados:
+Posição relativa.
+Duração.
+Velocity.
+Notas que ultrapassarem o final da seção de destino são encurtadas. Notas com início fora dos limites da seção são ignoradas.
+A operação pode ser desfeita com Ctrl+Z.
+
+### Limites da seção
+
+A rolagem horizontal do piano roll começa no início da seção selecionada, mantendo o compasso 1 à esquerda.
+O fim da seção é identificado por uma linha vermelha no tick exato.
+A área posterior fica sombreada para indicar que está fora do limite editável.
+A numeração dos compassos reinicia em 1 no início de cada seção selecionada.
+
+## Gravação MIDI pelo teclado
+
+Com uma entrada MIDI aberta, selecione uma seção e utilize Gravar no editor detalhado.
+O aplicativo inicia uma contagem regressiva de quatro tempos no BPM atual.
+Depois da contagem:
+A seção começa a ser reproduzida como acompanhamento.
+O teclado externo pode ser utilizado para gravar novas notas.
+As notas aparecem como prévia no piano roll durante a gravação.
+Ao finalizar, as notas são inseridas no canal e na seção selecionados.
+
+### Gravação com loop
+
+- Ative Loop antes de iniciar a gravação para repetir a seção continuamente.
+Nesse modo:
+As passagens são acumuladas como takes sobrepostos.
+Cada passagem concluída é reproduzida nas voltas seguintes como referência para a próxima gravação.
+- Utilize Finalizar para encerrar o processo.
+Sem Loop, a gravação termina automaticamente no final da seção.
+Finalizar também encerra notas que ainda estejam pressionadas.
+A contagem regressiva pode ser cancelada antes do início.
+Cada gravação concluída representa uma única ação de desfazer, utilizando Ctrl+Z.
+Durante a gravação, o botão Parar interrompe somente o acompanhamento, sem encerrar a captura MIDI.
+
+## Edição de timbres
+
+- Utilize Timbre... no editor detalhado para configurar o instrumento de cada canal na seção selecionada.
+O editor permite definir:
+Banco MSB.
+Banco LSB.
+Programa MIDI.
+
+### Monitoramento pelo teclado
+
+Enquanto o piano roll estiver aberto e houver entrada e saída MIDI selecionadas, o Rithm Lab pode direcionar a audição do teclado para o canal do piano roll.
+Nesse modo:
+O timbre selecionado é enviado ao canal do piano roll.
+O Local Control do canal de entrada do teclado é temporariamente desativado.
+As teclas físicas são ecoadas para o canal do editor.
+Ao sair do piano roll, trocar a entrada ou saída MIDI ou fechar o aplicativo, as notas monitoradas são encerradas e o Local Control é restaurado.
+Teclados que ignoram o comando MIDI Local Control (CC122) podem continuar reproduzindo a voz local além do timbre enviado pelo editor.
+Sem uma entrada MIDI aberta, o aplicativo apenas envia o timbre ao canal do piano roll.
+Se a seção não possuir um programa definido, o piano GM padrão é enviado.
+O envio inicial é imediato e não modifica o arquivo MIDI.
+
+### Capturar timbre do teclado
+
+Com uma entrada MIDI conectada:
+- Selecione o timbre desejado diretamente no teclado.
+- Clique em Capturar do teclado.
+Os valores recebidos são preenchidos automaticamente.
+Também é possível pesquisar um dos 128 timbres General MIDI ou informar os valores diretamente, utilizando o Data List Yamaha.
+- Clique em Aplicar para salvar as alterações no MIDI e enviar o timbre escolhido ao teclado.
+A operação pode ser desfeita com Ctrl+Z.
+
+## Mixer e automação MIDI
+
+O Rithm Lab oferece controles de mixer por canal:
+- **VOL:** volume.
+- **PAN:** panorama estéreo.
+- **REVERB:** intensidade de reverb.
+- **DSP:** intensidade do efeito DSP.
+Os controles são enviados ao teclado em tempo real e armazenados como controladores MIDI:
+| Parâmetro | Controlador MIDI |
+| --- | --- |
+| Volume | CC7 |
+| Pan | CC10 |
+| Reverb | CC91 |
+| DSP | CC94 |
+
+Os valores são gravados no início da seção selecionada ou no início do arquivo completo, quando não há seção selecionada.
+Eventos posteriores desses mesmos controladores são preservados como automação.
+
+### Escalas dos controladores
+
+O volume editado no aplicativo é enviado e gravado diretamente como CC7, na escala de 0 a 127.
+Na entrada do SX600, o CC7 recebido é convertido da escala observada de 0–100 para a escala de painel 0–127.
+Os valores CC7 que já existem no arquivo permanecem inalterados até serem editados.
+Pan, Reverb e DSP utilizam a escala MIDI de 0–127.
+
+### Valores padrão e automação
+
+Os valores iniciais do mixer são:
+| Parâmetro | Valor |
+| --- | --- |
+| Volume | 100 |
+| Pan | 64 |
+| Reverb | 40 |
+| DSP | 0 |
+
+Esses valores são apenas exibidos até que sejam ajustados.
+Se houver mais de uma mensagem do mesmo controlador dentro de uma seção, o potenciômetro apresenta AUTO e fica bloqueado para evitar a sobrescrita da automação existente.
+
+### Aplicar às seções compatíveis
+
+A opção Aplicar às seções compatíveis propaga o ajuste para outras seções utilizadas pelo canal, desde que não possuam automação para aquele controlador.
+
+### Mixer geral
+
+- Marque Mixer geral, no cabeçalho do arranjo, para abrir os controles mestre de VOL, PAN, REVERB e DSP.
+Cada ajuste é aplicado a todos os canais que não possuam automação para o controlador correspondente.
+Os canais automatizados são preservados.
+
+## Reprodução pelo teclado USB
+
+O Rithm Lab pode reproduzir os arquivos MIDI utilizando o gerador de som de um teclado conectado por USB.
+
+### Conexão com o PSR-SX600
+
+- Conecte a porta USB TO HOST do SX600 ao computador.
+- Abra o Rithm Lab.
+- Selecione Digital Keyboard-1 na lista Saída MIDI.
+Se necessário, teste também Digital Keyboard-2, que pode aparecer no Windows como uma segunda porta.
+- Selecione uma seção e utilize Reproduzir para tocá-la em loop.
+Se nenhuma seção estiver selecionada, o arquivo completo será repetido.
+O botão Parar interrompe o loop e envia:
+Note-off para as notas ativas.
+Desativação do sustain.
+Reset da saída MIDI.
+BPM de reprodução
+O campo BPM de reprodução começa com o andamento definido no arquivo.
+É possível alterar o valor entre 30 e 300, inclusive durante a reprodução.
+Esse ajuste afeta somente a execução pelo Rithm Lab e não modifica o andamento original armazenado no arquivo.
+
+## Integração com Yamaha PSR-SX600
+
+O Rithm Lab possui integração MIDI com o PSR-SX600, incluindo recebimento de acordes ACMP e utilização de regras Yamaha CASM Ctb2.
+
+### Reconhecimento de acordes ACMP
+
+Com a entrada MIDI do SX600 selecionada, o aplicativo recebe as mensagens SysEx Yamaha relacionadas ao ACMP.
+O acorde reconhecido é apresentado no cartão Acorde ACMP.
+O último acorde identificado permanece visível mesmo após o cancelamento do ACMP.
+
+### Transposição em tempo real com CASM
+
+Enquanto uma seção está sendo reproduzida, as notas dos canais que possuem regras Yamaha CASM Ctb2 são adaptadas ao acorde recebido.
+Notas sem regras compatíveis permanecem inalteradas.
+O processamento considera também blocos CASM que declaram várias seções no mesmo Sdec. Suas regras são reconhecidas para cada seção listada, inclusive Main B.
+Para evitar notas fora do acorde, notas resultantes de NTT Melody que não pertençam ao acorde são aproximadas ao tom de acorde mais próximo.
+
+### Mudança de acorde durante notas sustentadas
+
+Quando o acorde muda:
+As notas sustentadas são desligadas na altura anterior.
+As mesmas notas são tocadas novamente na nova altura.
+O note-off continua respeitando a duração original.
+Ao receber o cancelamento do ACMP, o último acorde permanece ativo para a transposição.
+Regras CASM de outros formatos ou que não sejam reconhecidas pelo aplicativo não são aplicadas.
+
+### Timbres e Bank Select durante a reprodução
+
+Ao iniciar uma seção isolada, o Rithm Lab reaplica em cada canal os valores mais recentes de:
+Bank Select CC0.
+Bank Select CC32.
+Program Change.
+São considerados os eventos encontrados antes do início da seção.
+Mudanças de timbre que acontecem dentro da própria seção também são reproduzidas normalmente.
+
+### Tratamento de SysEx
+
+Os eventos SysEx armazenados no arquivo não são enviados ao teclado, evitando alterações inesperadas no instrumento.
+A entrada SysEx utilizada para reconhecer os acordes ACMP é recebida separadamente.
+
+### Sincronização do mixer com o teclado
+
+Ao abrir um estilo, selecionar uma seção ou escolher uma saída MIDI, o aplicativo envia ao teclado os volumes correspondentes à seção ativa.
+A sincronização inicial utiliza o estilo aberto como fonte, pois o SX600 não disponibiliza uma consulta MIDI padrão para recuperar todos os volumes atuais.
+Depois dessa sincronização, mensagens recebidas de CC7, CC10, CC91 e CC94 atualizam os potenciômetros sem reenviar o controlador.
+Para CC7 recebido, a conversão observada é de 0–100 para a escala do painel de 0–127.
+Em controles automatizados, o valor convertido permanece visível com o indicador A, mas a automação e o arquivo são preservados.
+O status apresenta:
+CC bruto recebido.
+Nível correspondente no mixer.
+Confirmação do controlador enviado.
+Valor.
+Canal.
+Saída MIDI selecionada.
+
+### Limitações da reprodução USB
+
+A reprodução envia a sequência MIDI diretamente ao gerador de som do teclado.
+Ela não aciona o mecanismo interno de acompanhamento automático do SX600 e não faz o teclado carregar o arquivo .sty como um estilo.
+A transposição CASM é aplicada às notas enviadas pelo Rithm Lab, utilizando os acordes ACMP recebidos.
+Se as portas MIDI não aparecerem, confira o cabo USB e instale ou atualize o driver USB-MIDI Yamaha.
+
+## Medidores de áudio
+
+O Rithm Lab oferece medidores por faixa e um medidor de entrada de áudio estéreo.
+
+### Medidor de atividade MIDI por faixa
+
+Cada faixa do arranjo possui um medidor compacto que estima a atividade MIDI considerando:
+Notas ativas.
+Velocity.
+Volume do canal.
+Esse medidor representa uma estimativa de atividade MIDI, não uma medição do loudness acústico individual.
+
+### Medidor ÁUDIO L/R
+
+O medidor vertical ÁUDIO L/R captura o RMS dos canais esquerdo e direito da entrada de áudio selecionada em Configuração de áudio.
+A opção Padrão do Windows utiliza a entrada padrão do sistema.
+O medidor permanece à direita tanto do arranjo quanto do piano roll principal.
+Quando não existe sinal de entrada, a atividade MIDI é utilizada como estimativa para os dois lados.
+
+### Indicador de teclado MIDI
+
+No canto inferior direito, o indicador Teclado MIDI conectado/desconectado informa o estado da conexão.
+Ele fica verde somente quando a entrada ou saída MIDI selecionada e enumerada apresenta um nome reconhecido como Yamaha, SX600 ou Digital Keyboard.
+Portas genéricas, como sintetizadores MIDI virtuais do Windows, não são identificadas como teclados conectados.
+O aplicativo verifica os dispositivos ao abrir e depois a cada dois segundos.
+Observação: a saída MIDI do teclado não retorna automaticamente o áudio ao computador. Para visualizar o som real nos medidores, conecte ou encaminhe a saída de áudio do teclado para uma entrada do PC.
+
+## Compatibilidade e preservação de dados
+
+O Rithm Lab aceita arquivos MIDI padrão com resolução PPQN dentro de arquivos .sty.
+Durante o salvamento, preserva os chunks adicionais reconhecidos, incluindo:
+- `CASM`
+- `OTSc`
+Metadados.
+Marcadores.
+Comandos MIDI.
+Eventos SysEx.
+A transposição em tempo real reconhece regras Yamaha CASM Ctb2.
+Arquivos com ordem de chunks, contêineres ou variantes não suportados podem ser recusados ou reproduzidos sem a aplicação das regras que não puderem ser interpretadas.
+O Rithm Lab não converte automaticamente um MIDI comum em um estilo Yamaha válido.
+
+### Marcador SFF2
+
+Os ritmos criados pelo aplicativo incluem o marcador SFF2, necessário para identificar o arquivo como estilo Yamaha.
+Arquivos .sty exportados antes dessa correção precisam ser recriados ou salvos novamente utilizando esta versão.
+O teclado não deve carregar o arquivo antigo como um estilo válido.
+
+### Uso com arquivos do PSR-SX600
+
+O programa permite abrir estilos armazenados em pastas do computador ou em pendrives.
+Para copiar um ritmo do SX600:
+- Utilize as funções do teclado para salvar o ritmo em um dispositivo USB compatível.
+- Conecte o pendrive ao computador.
+- Abra o arquivo .sty no Rithm Lab.
+Faça as alterações desejadas.
+- Utilize Salvar como... para criar uma cópia segura.
+Transfira a cópia para o pendrive.
+Carregue o arquivo no teclado conforme as instruções do manual.
+> ⚠️ **Limitações importantes:**
+
+O editor não acessa diretamente a memória interna do teclado.
+Ritmos de fábrica não são modificados.
+A compatibilidade depende da estrutura específica do arquivo.
+
+## Build e instalação
+
+### Requisitos
+
+Windows x64.
+.NET 8.
+Inno Setup 6 para gerar o instalador.
+
+### Compilação
+
+O executável de desenvolvimento é gerado em:
+bin\Release\net8.0-windows\RithmLab.exe
+Para compilar o projeto em modo Release:
 ```powershell
 dotnet build RithmLab.csproj -c Release
+```
+
+### Autotestes
+
+Para executar os testes internos:
+```powershell
 .\bin\Release\net8.0-windows\RithmLab.exe --self-test
+Para executar os testes do player MIDI:
+powershell
 .\bin\Release\net8.0-windows\RithmLab.exe --midi-player-self-test
 ```
 
-O instalador usa Inno Setup 6 e publica um aplicativo autocontido para Windows x64. Coloque o arquivo de ícone em `assets\RithmLab.ico`; o mesmo ícone será embutido no executável e usado pelo instalador e atalhos. Depois, execute `.\installer\build-installer.ps1`. O resultado será `dist\installer\RithmLab-Setup-1.0.0-x64.exe`. A instalação é por usuário, não exige privilégios de administrador, cria atalho no menu Iniciar e oferece um atalho opcional na área de trabalho. O script verifica o ícone e o compilador Inno Setup antes de publicar.
+### Gerar o instalador
 
-## Usar com o PSR-SX600
+O instalador utiliza Inno Setup 6 e publica um aplicativo autocontido para Windows x64.
+Antes de executar a publicação, coloque o arquivo de ícone em:
+assets\RithmLab.ico
+O mesmo ícone será incorporado ao executável e utilizado pelo instalador e pelos atalhos.
+Execute:
+```powershell
+.\installer\build-installer.ps1
+O instalador será gerado em:
+dist\installer\RithmLab-Setup-1.0.0-x64.exe
+```
 
-O programa permite abrir estilos de uma pasta do computador ou de um pendrive. Para copiar um ritmo do SX600, use as funções do teclado para salvá-lo em um dispositivo USB compatível; conecte o pendrive ao computador e abra o arquivo `.sty`. O editor **não acessa diretamente a memória interna do teclado nem modifica ritmos de fábrica**. Depois de editar, use **Salvar como...** para criar uma cópia segura. Transfira essa cópia para o USB e carregue-a pelo teclado de acordo com o manual. A compatibilidade depende da estrutura específica do arquivo.
+### Características da instalação
 
-O editor aceita MIDI padrão com resolução PPQN dentro de arquivos `.sty` e preserva os chunks adicionais, incluindo CASM e OTSc, ao salvar. A transposição em tempo real reconhece regras CASM Yamaha Ctb2. Arquivos com ordem de chunks, contêiner ou variantes não suportados são recusados ou reproduzidos sem as regras que não puderem ser interpretadas; não converte um MIDI comum em estilo.
+Instalação por usuário.
+Não exige privilégios de administrador.
+Cria atalho no menu Iniciar.
+Oferece atalho opcional na área de trabalho.
+Verifica a presença do ícone e do compilador Inno Setup antes da publicação.
 
-## Referências consultadas
+## Referências
 
-- [Yamaha PSR-SX600 — produto e especificações](https://usa.yamaha.com/musical-instruments/keyboards/products/arranger-workstations/psr-sx600/index.html): estilos integrados, memória para expansão e integração com Yamaha Expansion Manager.
-- [One Man Band — editor de estilos e MIDI](https://www.1manband.nl/omb/index.htm): referência de recursos, como editor de estilos e vistas de piano-roll/lista de eventos.
-- [Downloads Yamaha](https://download.yamaha.com/): portal de manuais, software e downloads; selecione sua região para localizar o manual do SX600.
+As seguintes fontes foram utilizadas como referência para o desenvolvimento e a compreensão dos recursos relacionados a estilos Yamaha e edição MIDI.
+- Yamaha PSR-SX600 — produto e especificações — informações sobre estilos integrados, memória para expansão e integração com Yamaha Expansion Manager.
+- One Man Band — editor de estilos e MIDI — referência de funcionalidades, incluindo editor de estilos, piano roll e visualização de eventos.
+- Downloads Yamaha — portal oficial de manuais, softwares e downloads. Selecione sua região para localizar o manual do PSR-SX600.
 
-Rithm Lab é um projeto independente, sem afiliação com a Yamaha ou com One Man Band.
+### Créditos e independência do projeto
+
+Rithm Lab é um projeto independente, sem afiliação oficial com a Yamaha ou com o software One Man Band.
+Yamaha, PSR-SX600 e demais marcas mencionadas pertencem aos seus respectivos proprietários.
+
+---
+
+## 📄 Licença
+
+Este repositório não especifica uma licença de distribuição neste documento. Consulte o arquivo de licença do projeto, caso exista.
+
+**Rithm Lab** é um projeto independente, sem afiliação oficial com a Yamaha ou com o software One Man Band. Yamaha, PSR-SX600 e demais marcas mencionadas pertencem aos seus respectivos proprietários.
